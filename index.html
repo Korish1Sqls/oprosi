@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="htmlTitle">Oprosnik - Google Forms Clone</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.4.0/css/all.css">
+</head>
+<body>
+
+  <header>
+    <div class="burger" id="burgerBtn">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <div class="logo">
+      <i class="fas fa-poll"></i>
+      <span id="appName">Oprosnik</span>
+    </div>
+    
+    <div class="auth-buttons" id="authButtons">
+      <button class="btn-login" id="loginBtn"><span>Войти</span></button>
+    </div>
+    
+    <div class="user-profile" id="userProfile" style="display: none;">
+      <div class="user-avatar" id="userAvatar">
+        <i class="fas fa-user"></i>
+      </div>
+    </div>
+  </header>
+
+  <nav class="side-menu" id="sideMenu">
+    <div class="menu-header">
+      <div class="menu-user" id="menuUserInfo">
+        <div class="menu-avatar">
+          <i class="fas fa-user"></i>
+        </div>
+        <div class="menu-user-details">
+          <span class="menu-user-name" id="menuUserName">Гость</span>
+          <span class="menu-user-email" id="menuUserEmail">Войдите в аккаунт</span>
+        </div>
+      </div>
+    </div>
+    
+    <ul class="main-menu">
+      <li><a href="#" id="homeLink"><i class="fas fa-home"></i> <span class="menu-text">Главная</span></a></li>
+      <li><a href="#" id="availableFormsLink"><i class="fas fa-share-alt"></i> <span class="menu-text">Доступные мне</span></a></li>
+      <li><a href="#" id="pricingLink"><i class="fas fa-crown"></i> <span class="menu-text">Тарифы</span></a></li>
+      <li><a href="#" id="codeEntryLink"><i class="fas fa-key"></i> <span class="menu-text">Войти по коду</span></a></li>
+    </ul>
+    
+    <div class="menu-divider"></div>
+    
+    <ul class="secondary-menu">
+      <li><a href="#" id="logoutMenuItem"><i class="fas fa-sign-out-alt"></i> <span class="menu-text">Выйти</span></a></li>
+    </ul>
+  </nav>
+ 
+  <!-- Модальное окно авторизации -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="authModal">
+      <button class="modal-close" id="modalClose">×</button>
+      <div class="modal-header">
+        <i class="fas fa-poll modal-icon"></i>
+        <h2 id="modalTitle">Войти</h2>
+        <p class="modal-subtitle" id="modalSubtitle">Продолжить работу с Oprosnik</p>
+      </div>
+      
+      <form id="authForm">
+        <div class="form-group">
+          <label for="email" class="form-label" id="emailLabel">Email</label>
+          <input type="email" id="email" class="form-input" placeholder="Введите ваш email" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="password" class="form-label" id="passwordLabel">Пароль</label>
+          <input type="password" id="password" class="form-input" placeholder="Введите ваш пароль" required>
+        </div>
+        
+        <div class="form-group" id="nameGroup" style="display: none;">
+          <label for="name" class="form-label" id="nameLabel">Имя</label>
+          <input type="text" id="name" class="form-input" placeholder="Введите ваше имя">
+        </div>
+        
+        <div class="form-group" id="confirmPasswordGroup" style="display: none;">
+          <label for="confirmPassword" class="form-label" id="confirmPasswordLabel">Повторите пароль</label>
+          <input type="password" id="confirmPassword" class="form-input" placeholder="Повторите пароль">
+        </div>
+        
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <span id="submitText">Войти</span>
+          <i class="fas fa-arrow-right" id="submitIcon"></i>
+        </button>
+      </form>
+      
+      <div class="form-switch">
+        <span id="switchText">Нет аккаунта?</span>
+        <button class="btn-switch" id="switchBtn">Зарегистрироваться</button>
+      </div>
+      
+      <div class="modal-footer">
+        <p id="termsText">Используя Oprosnik, вы соглашаетесь с <a href="#" id="termsLink">Условиями использования</a> и <a href="#" id="privacyLink">Политикой конфиденциальности</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно тарифов -->
+  <div id="pricingModal" class="modal-overlay" style="display: none;">
+    <div class="modal pricing-modal">
+      <button class="modal-close" onclick="closePricingModal()">×</button>
+      <div class="modal-header">
+        <i class="fas fa-crown modal-icon"></i>
+        <h2 id="pricingTitle">Тарифы Oprosnik</h2>
+        <p class="modal-subtitle" id="pricingSubtitle">Выберите подходящий план для ваших нужд</p>
+      </div>
+      
+      <div class="pricing-plans">
+        <div class="pricing-plan free-plan">
+          <div class="plan-header">
+            <div class="plan-name">Бесплатный</div>
+            <div class="plan-price">0₸ <span class="plan-period">/месяц</span></div>
+            <div class="plan-badge current" id="freePlanBadge">Текущий тариф</div>
+          </div>
+          <div class="plan-features">
+            <div class="feature-item"><i class="fas fa-check"></i> <span>До 15 опросов</span></div>
+            <div class="feature-item"><i class="fas fa-check"></i> <span>Базовые шаблоны</span></div>
+            <div class="feature-item"><i class="fas fa-check"></i> <span>Только статистика ответов</span></div>
+            <div class="feature-item"><i class="fas fa-times"></i> <span class="disabled">Расширенная статистика</span></div>
+            <div class="feature-item"><i class="fas fa-times"></i> <span class="disabled">Экспорт данных</span></div>
+          </div>
+          <button class="btn-plan" id="freePlanBtn" onclick="selectFreePlan()">
+            <span id="freePlanBtnText">Выбрать бесплатный</span>
+          </button>
+        </div>
+        
+        <div class="pricing-plan pro-plan">
+          <div class="plan-header">
+            <div class="plan-name">PRO</div>
+            <div class="plan-price">1990₸ <span class="plan-period">/месяц</span></div>
+            <div class="plan-badge popular" id="proPlanBadge">Популярный</div>
+          </div>
+          <div class="plan-features">
+            <div class="feature-item"><i class="fas fa-check"></i> <span>Неограниченное количество опросов</span></div>
+            <div class="feature-item"><i class="fas fa-check"></i> <span>Все шаблоны</span></div>
+            <div class="feature-item"><i class="fas fa-check"></i> <span>Полная статистика</span></div>
+            <div class="feature-item"><i class="fas fa-check"></i> <span>Экспорт в PDF/Excel</span></div>
+            <div class="feature-item"><i class="fas fa-check"></i> <span>Приоритетная поддержка</span></div>
+          </div>
+          <button class="btn-plan btn-plan-pro" id="proPlanBtn" onclick="selectProPlan()">
+            <span id="proPlanBtnText">Выбрать PRO</span>
+          </button>
+        </div>
+      </div>
+      
+      <div class="pricing-footer">
+        <p id="pricingTerms">Плата взимается ежемесячно. Вы можете отменить подписку в любой момент.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно ввода кода -->
+  <div id="codeModal" class="modal-overlay" style="display: none;">
+    <div class="modal">
+      <button class="modal-close" onclick="closeCodeModal()">×</button>
+      <div class="modal-header">
+        <i class="fas fa-key modal-icon"></i>
+        <h2 id="codeModalTitle">Введите код опроса</h2>
+        <p class="modal-subtitle" id="codeModalSubtitle">Введите 6-значный код для прохождения опроса</p>
+      </div>
+      
+      <div class="code-input-container">
+        <input type="text" id="surveyCode1" class="code-input" maxlength="1" data-index="0">
+        <input type="text" id="surveyCode2" class="code-input" maxlength="1" data-index="1">
+        <input type="text" id="surveyCode3" class="code-input" maxlength="1" data-index="2">
+        <input type="text" id="surveyCode4" class="code-input" maxlength="1" data-index="3">
+        <input type="text" id="surveyCode5" class="code-input" maxlength="1" data-index="4">
+        <input type="text" id="surveyCode6" class="code-input" maxlength="1" data-index="5">
+      </div>
+      
+      <button class="btn-submit" onclick="joinSurveyByCode()" style="margin: 24px auto; display: block;">
+        <span id="continueText">Продолжить</span>
+        <i class="fas fa-arrow-right"></i>
+      </button>
+      
+      <p class="code-hint" id="codeHint">Код можно получить у создателя опроса</p>
+    </div>
+  </div>
+
+  <!-- Модальное окно шаринга -->
+  <div id="shareModal" class="modal-overlay" style="display: none;">
+    <div class="modal">
+      <button class="modal-close" onclick="closeShareModal()">×</button>
+      <div class="modal-header">
+        <i class="fas fa-share-alt modal-icon"></i>
+        <h2 id="shareModalTitle">Поделиться опросом</h2>
+        <p class="modal-subtitle" id="shareModalSubtitle">Отправьте ссылку или код для прохождения опроса</p>
+      </div>
+      
+      <div class="share-options">
+        <div class="share-option">
+          <div class="share-header">
+            <i class="fas fa-link"></i>
+            <h3 id="shareLinkTitle">Ссылка для доступа</h3>
+          </div>
+          <div class="url-container">
+            <input type="text" id="surveyUrl" readonly class="url-input">
+            <button class="btn-copy" onclick="copySurveyUrl()">
+              <i class="fas fa-copy"></i> <span class="xt" id="copyLinkBtn">Копировать</span>
+            </button>
+          </div>
+          <p class="share-description" id="shareLinkDesc">Отправьте эту ссылку для прохождения опроса</p>
+        </div>
+        
+        <div class="share-option">
+          <div class="share-header">
+            <i class="fas fa-key"></i>
+            <h3 id="surveyCodeTitle">Код опроса</h3>
+          </div>
+          <div class="code-display">
+            <div class="code-digits" id="surveyCodeDisplay">
+              <span class="code-digit">A</span>
+              <span class="code-digit">B</span>
+              <span class="code-digit">C</span>
+              <span class="code-digit">1</span>
+              <span class="code-digit">2</span>
+              <span class="code-digit">3</span>
+            </div>
+            <button class="btn-copy" onclick="copySurveyCode()">
+              <i class="fas fa-copy"></i> <span class="xt" id="copyCodeBtn">Копировать</span>
+            </button>
+          </div>
+          <p class="share-description" id="surveyCodeDesc">Поделитесь этим кодом для входа в опрос</p>
+        </div>
+      </div>
+      
+      <div class="share-actions">
+        <button class="btn-action">
+          <i class="fas fa-envelope"></i>
+          <span id="sendEmailText">Отправить по email</span>
+        </button>
+        <button class="btn-action">
+          <i class="fas fa-share"></i>
+          <span id="shareBtnText">Поделиться</span>
+        </button>
+        <button class="btn-action" onclick="publishSurvey()">
+          <i class="fas fa-globe"></i>
+          <span id="publishText">Опубликовать</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Главный контент -->
+  <main id="mainContent">
+    <div class="main-header">
+      <h1 id="pageTitle">Мои опросы</h1>
+      <div class="header-actions">
+        <button class="btn-create" id="createPollBtn">
+          <i class="fas fa-plus"></i> <span class="xt">Создать</span>
+        </button>
+        <button class="btn-secondary" id="joinSurveyBtn">
+          <i class="fas fa-play"></i> <span class="xt">Пройти опрос</span>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Информация о лимите для бесплатного тарифа -->
+    <div class="limit-info" id="limitInfo" style="display: none;">
+      <div class="limit-info-content">
+        <span id="limitText">Бесплатный тариф: 0/15 опросов</span>
+        <button onclick="openPricingModal()" class="btn-upgrade">
+          <i class="fas fa-crown"></i> <span>Перейти на PRO</span>
+        </button>
+      </div>
+    </div>
+    
+    <div class="templates-section" id="templatesSection">
+      <h2 id="templatesTitle">Начните с шаблона</h2>
+      <div class="templates-grid">
+        <div class="template-card" data-template="blank">
+          <div class="template-icon blank">
+            <i class="fas fa-file-alt"></i>
+          </div>
+          <h3 class="template-title">Пустая форма</h3>
+          <p class="template-desc">Создайте форму с нуля</p>
+        </div>
+        
+        <div class="template-card" data-template="meeting">
+          <div class="template-icon blue">
+            <i class="fas fa-clock"></i>
+          </div>
+          <h3 class="template-title">Время встречи</h3>
+          <p class="template-desc">Соберите доступное время для встречи</p>
+        </div>
+        
+        <div class="template-card" data-template="contact">
+          <div class="template-icon green">
+            <i class="fas fa-address-book"></i>
+          </div>
+          <h3 class="template-title">Контактная информация</h3>
+          <p class="template-desc">Соберите контактные данные</p>
+        </div>
+        
+        <div class="template-card" data-template="invitation">
+          <div class="template-icon orange">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <h3 class="template-title">Ответ на приглашение</h3>
+          <p class="template-desc">Соберите ответы на приглашение</p>
+        </div>
+        
+        <div class="template-card" data-template="party">
+          <div class="template-icon purple">
+            <i class="fas fa-calendar-alt"></i>
+          </div>
+          <h3 class="template-title">Приглашение на вечеринку</h3>
+          <p class="template-desc">Организуйте мероприятие</p>
+        </div>
+        
+        <div class="template-card" data-template="tshirt">
+          <div class="template-icon red">
+            <i class="fas fa-tshirt"></i>
+          </div>
+          <h3 class="template-title" id="templateTshirtTitle">Заказ футболки</h3>
+          <p class="template-desc" id="templateTshirtDesc">Соберите заказы на футболки</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="recent-section" id="recentSection">
+      <div class="section-header">
+        <h2 id="sectionTitle">Недавние формы</h2>
+        <div class="search-container" id="searchContainer">
+          <input type="text" id="searchInput" class="search-input" placeholder="Поиск по названию или коду...">
+          <button id="clearSearchBtn" class="clear-search-btn">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+      <div class="empty-state" id="emptyState">
+        <i class="fas fa-file-alt"></i>
+        <h3 id="emptyStateTitle">У вас еще нет форм</h3>
+        <p id="emptyStateDesc">Создайте свою первую форму, нажав на кнопку "Создать" выше или выбрав шаблон.</p>
+      </div>
+      <div class="forms-grid" id="formsGrid">
+        <!-- Формы будут добавлены через JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Страница прохождения опроса -->
+  <div id="takeSurveyPage" style="display: none;">
+    <div class="survey-header">
+      <div class="survey-header-left">
+        <button class="btn-back" onclick="exitSurvey()" title="Вернуться к списку опросов">
+          <i class="fas fa-arrow-left"></i>
+        </button>
+        <div class="survey-logo">
+          <i class="fas fa-poll"></i>
+          <span class="survey-app-name">Oprosnik</span>
+        </div>
+      </div>
+      <h1 id="surveyTitle">Загрузка опроса...</h1>
+      <button class="btn-close-survey" onclick="exitSurvey()" title="Закрыть опрос">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="survey-container">
+      <div class="survey-progress" id="surveyProgress">
+        <div class="progress-bar">
+          <div class="progress-fill" id="surveyProgressFill"></div>
+        </div>
+        <div class="progress-text" id="surveyProgressText">Вопрос 0 из 0</div>
+      </div>
+      
+      <div class="survey-content">
+        <div id="emailFieldContainer" style="display: none;">
+          <div class="survey-question">
+            <div class="question-text" id="enterEmailText">Введите ваш email:</div>
+            <div class="question-options">
+              <input type="email" id="surveyEmail" placeholder="example@domain.com" class="text-answer email-input">
+            </div>
+            <div class="survey-navigation" style="margin-top: 20px;">
+              <button class="btn btn-secondary" onclick="exitSurvey()"><span class="xt">Отмена</span></button>
+              <button class="btn btn-primary" onclick="collectEmailAndContinue()"><span class="xt">Продолжить</span></button>
+            </div>
+          </div>
+        </div>
+        
+        <div id="surveyQuestions">
+          <!-- Questions will be inserted here one by one -->
+        </div>
+        
+        <div class="survey-navigation">
+          <button class="btn btn-secondary" id="surveyPrevBtn" onclick="prevSurveyQuestion()" disabled><span class="xt">Назад</span></button>
+          <button class="btn btn-primary" id="surveyNextBtn" onclick="nextSurveyQuestion()"><span class="xt">Далее</span></button>
+          <button class="btn btn-success" id="surveySubmitBtn" onclick="submitSurvey()" style="display: none;"><span class="xt">Отправить</span></button>
+          <button class="btn xt" onclick="exitSurvey()" style="margin-left: auto;"><span class="xt">Отменить</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Редактор формы -->
+  <div id="formEditorModal" class="modal-overlay" style="display: none;">
+    <div class="modal editor-content">
+      <div class="modal-header">
+        <button class="modal-close" onclick="closeFormEditor()">×</button>
+        <h2 id="editorTitle">Редактировать форму</h2>
+      </div>
+      
+      <div class="editor-body">
+        <div class="form-group">
+          <label for="editFormTitle" class="form-label" id="formTitleLabel">Название формы</label>
+          <input type="text" id="editFormTitle" class="form-input" placeholder="Введите название">
+        </div>
+        
+        <div class="form-group">
+          <label for="editFormDescription" class="form-label" id="formDescLabel">Описание</label>
+          <textarea id="editFormDescription" class="form-textarea" placeholder="Добавьте описание формы" rows="3"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" id="questionsLabel">Вопросы</label>
+          <div class="questions-container" id="editQuestionsContainer">
+            <!-- Вопросы будут добавлены через JS -->
+          </div>
+          <button type="button" class="btn-add-question" onclick="addQuestionToEditor()">
+            <i class="fas fa-plus"></i> <span class="xt">Добавить вопрос</span>
+          </button>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" id="settingsLabel">Настройки</label>
+          <div class="settings-grid">
+            <div class="setting-item">
+              <input type="checkbox" id="editCollectEmail">
+              <label for="editCollectEmail" class="setting-label" id="collectEmailLabel">Собирать email</label>
+            </div>
+            <div class="setting-item">
+              <input type="checkbox" id="editLimitResponse">
+              <label for="editLimitResponse" class="setting-label" id="limitResponseLabel">Ограничить одним ответом</label>
+            </div>
+            <div class="setting-item">
+              <input type="checkbox" id="editShowProgress" checked>
+              <label for="editShowProgress" class="setting-label" id="showProgressLabel">Показывать прогресс</label>
+            </div>
+            <div class="setting-item">
+              <input type="checkbox" id="editIsPublished">
+              <label for="editIsPublished" class="setting-label" id="isPublishedLabel">Опубликовать опрос</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer editor-footer">
+        <button class="btn btn-secondary" onclick="closeFormEditor()"><span class="xt">Отмена</span></button>
+        <button class="btn btn-primary" onclick="saveFormChanges()"><span>Сохранить</span></button>
+        <button class="btn btn-success" onclick="openShareModal()">
+          <i class="fas fa-share-alt"></i> <span>Поделиться</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Просмотр ответов с статистикой -->
+  <div id="viewResponsesModal" class="modal-overlay" style="display: none;">
+    <div class="modal responses-content">
+      <div class="modal-header">
+        <button class="modal-close" onclick="closeViewResponses()">×</button>
+        <h2 id="responsesFormTitle">Ответы на форму</h2>
+      </div>
+      
+      <div class="responses-body">
+        <div class="stats-container" id="statsContainer">
+          <!-- Статистика будет вставлена здесь -->
+        </div>
+        
+        <div class="responses-list" id="responsesList">
+          <!-- Ответы будут вставлены здесь -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно расширенной статистики PRO -->
+  <div id="proStatsModal" class="modal-overlay" style="display: none;">
+    <div class="modal pro-stats-modal">
+      <button class="modal-close" onclick="closeProStatsModal()">×</button>
+      <div class="modal-header">
+        <i class="fas fa-chart-line modal-icon"></i>
+        <h2 id="proStatsTitle">Расширенная статистика (PRO)</h2>
+        <p class="modal-subtitle" id="proStatsSubtitle">Детальный анализ ответов</p>
+      </div>
+      
+      <div class="pro-stats-content">
+        <div class="stats-tabs">
+          <button class="stats-tab active" data-tab="overview" onclick="switchStatsTab('overview')">
+            <i class="fas fa-chart-pie"></i> Обзор
+          </button>
+          <button class="stats-tab" data-tab="trends" onclick="switchStatsTab('trends')">
+            <i class="fas fa-chart-line"></i> Тренды
+          </button>
+          <button class="stats-tab" data-tab="funnel" onclick="switchStatsTab('funnel')">
+            <i class="fas fa-filter"></i> Воронка
+          </button>
+          <button class="stats-tab" data-tab="correlation" onclick="switchStatsTab('correlation')">
+            <i class="fas fa-project-diagram"></i> Корреляции
+          </button>
+          <button class="stats-tab" data-tab="time" onclick="switchStatsTab('time')">
+            <i class="fas fa-clock"></i> По времени
+          </button>
+        </div>
+        
+        <div id="statsTabContent" class="stats-tab-content"></div>
+        
+        <div class="pro-stats-footer">
+          <button class="btn btn-secondary" onclick="exportStatsPDF()">
+            <i class="fas fa-file-pdf"></i> Экспорт PDF
+          </button>
+          <button class="btn btn-primary" onclick="exportStatsExcel()">
+            <i class="fas fa-file-excel"></i> Экспорт Excel
+          </button>
+          <button class="btn btn-success" onclick="printStats()">
+            <i class="fas fa-print"></i> Печать
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
