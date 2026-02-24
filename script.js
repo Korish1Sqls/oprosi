@@ -24,6 +24,8 @@ const languageResources = {
     clear: 'Очистить',
     confirm: 'Подтвердить',
     noDescription: 'Описание отсутствует',
+    emptyStateTitle: 'У вас еще нет форм',
+    emptyStateDesc: 'Создайте свою первую форму, нажав на кнопку "Создать" выше или выбрав шаблон.',
     
     // Шаринг
     shareModalTitle: 'Поделиться опросом',
@@ -576,7 +578,9 @@ const languageResources = {
     home: 'Басты бет',
     pricing: 'Тарифтер',
     enterCode: 'Кодпен кіру',
-
+    emptyStateTitle: 'Сізде әлі формалар жоқ',
+    emptyStateDesc: 'Бірінші формаңызды "Жасау" түймесін басу арқылы немесе үлгі таңдау арқылы жасаңыз.',
+    
     // Шаблоны
     blankForm: 'Бос форма',
     blankFormDesc: 'Нөлден форма жасаңыз',
@@ -1123,6 +1127,8 @@ const languageResources = {
     nothingFoundDesc: 'Nothing found for query "{query}".',
     searchPlaceholder: 'Search by name or code...',
     sectionTitle: 'Recent Forms',
+    emptyStateTitle: "You don't have any forms yet",
+    emptyStateDesc: 'Create your first form by clicking "Create" above or selecting a template.',
 
     // Вопросы
     nameQuestion: 'Your name',
@@ -5806,4 +5812,5 @@ window.selectFreePlan = selectFreePlan;
 window.selectProPlan = selectProPlan;
 window.exportToExcel = exportToExcel;
 window.exportToPDF = exportToPDF;
+
 window.updateLimitInfo = updateLimitInfo;
